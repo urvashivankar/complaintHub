@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Complaints - ComplaintHub SaaS</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="index.html">
+                <i class="bi bi-headset me-2"></i>ComplaintHub
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="submit.html">Submit</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="dashboard.html">My Complaints</a></li>
+                    <li class="nav-item admin-only d-none"><a class="nav-link" href="admin.html">Admin</a></li>
+                    <li class="nav-item ms-lg-3" id="authContainer"></li>
+                    <li class="nav-item ms-lg-2">
+                        <button class="btn btn-outline-light btn-sm rounded-pill px-3" id="darkModeToggle">
+                            <i class="bi bi-moon-fill"></i>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-5 mt-4">
+        <div class="row mb-5 align-items-center hero-content">
+            <div class="col-md-6">
+                <h2 class="fw-bold display-6 mb-0">My Dashboard</h2>
+                <p class="text-muted">Track and manage your submitted issues in real-time.</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <a href="submit.html" class="btn btn-primary shadow-lg">
+                    <i class="bi bi-plus-lg me-2"></i>New Complaint
+                </a>
+            </div>
+        </div>
+
+        <!-- Filters & Search -->
+        <div class="card border-0 shadow-sm mb-4" style="border-radius: 20px;">
+            <div class="card-body p-3">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0 rounded-start-4"><i class="bi bi-search"></i></span>
+                            <input type="text" id="searchInput" class="form-control bg-light border-0 rounded-end-4" placeholder="Search by title or ID..." style="padding: 12px;">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <select id="statusFilter" class="form-select bg-light border-0 rounded-4" style="padding: 12px;">
+                            <option value="All">All Status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Resolved">Resolved</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select id="priorityFilter" class="form-select bg-light border-0 rounded-4" style="padding: 12px;">
+                            <option value="All">All Priority</option>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select id="categoryFilter" class="form-select bg-light border-0 rounded-4" style="padding: 12px;">
+                            <option value="All">All Categories</option>
+                            <option value="Technical">Technical</option>
+                            <option value="Billing">Billing</option>
+                            <option value="Service">Service</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select id="sortOrder" class="form-select bg-light border-0 rounded-4" style="padding: 12px;">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="card border-0 shadow-lg overflow-hidden" style="border-radius: 24px;">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="complaintsTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4 py-3">ID</th>
+                            <th class="py-3">Title</th>
+                            <th class="py-3">Category</th>
+                            <th class="py-3">Priority</th>
+                            <th class="py-3">Status</th>
+                            <th class="text-end pe-4 py-3">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="complaintsList" class="border-top-0">
+                        <!-- Complaints loaded here -->
+                    </tbody>
+                </table>
+            </div>
+            <!-- Empty State -->
+            <div id="emptyState" class="text-center py-5 d-none">
+                <div class="mb-4">
+                    <i class="bi bi-inbox display-1 text-muted opacity-25"></i>
+                </div>
+                <h5 class="text-muted fw-bold">No complaints found</h5>
+                <p class="text-muted small">Try adjusting your filters or submit a new issue.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Delete Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+                <div class="modal-body p-4 text-center">
+                    <div class="feature-icon-wrapper mx-auto mb-3" style="background: #fee2e2; color: #ef4444;">
+                        <i class="bi bi-exclamation-triangle fs-4"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Delete Complaint?</h5>
+                    <p class="text-muted small mb-4">This action is permanent and cannot be undone.</p>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-light w-50 rounded-3" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" id="confirmDeleteBtn" class="btn btn-danger w-50 rounded-3 fw-bold">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Premium Footer -->
+    <footer class="premium-footer py-4 mt-auto">
+        <div class="container text-center">
+            <p class="mb-0 small text-muted">&copy; 2026 ComplaintHub SaaS. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>
